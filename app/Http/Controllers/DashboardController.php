@@ -61,6 +61,7 @@ class DashboardController extends Controller
         $order = in_array($request->query('order'), ['asc', 'desc'], true) ? $request->query('order') : 'asc';
         $method = in_array($request->query('method'), ['recursive', 'iterative', 'both'], true) ? $request->query('method') : 'both';
         $sortBy = in_array($request->query('sort_by'), ['Age', 'Medical Condition'], true) ? $request->query('sort_by') : 'Age';
+        $scenario = in_array($request->query('scenario'), ['average', 'best', 'worst'], true) ? $request->query('scenario') : 'average';
 
         $rawSizes = $request->query('sizes', '10,50,100,500,1000,2500,5000');
         $testSizes = $this->parseInputSizes($rawSizes);
@@ -78,6 +79,18 @@ class DashboardController extends Controller
             }
 
             $subset = array_slice($rows, 0, $size);
+
+            if ($scenario === 'best') {
+                usort($subset, function ($a, $b) use ($sortBy, $order) {
+                    $cmp = $this->compareValues($a[$sortBy] ?? '', $b[$sortBy] ?? '', $sortBy);
+                    return $order === 'asc' ? $cmp : -$cmp;
+                });
+            } elseif ($scenario === 'worst') {
+                usort($subset, function ($a, $b) use ($sortBy, $order) {
+                    $cmp = $this->compareValues($a[$sortBy] ?? '', $b[$sortBy] ?? '', $sortBy);
+                    return $order === 'asc' ? -$cmp : $cmp;
+                });
+            }
 
             $tRec = hrtime(true);
             $resRec = $this->mergeSort($subset, $order, $sortBy);
@@ -117,7 +130,7 @@ class DashboardController extends Controller
 
     private function parseInputSizes(string $raw): array
     {
-        $parts = array_filter(array_map('intval', explode(',', $raw)), fn ($n) => $n > 0 && $n <= self::MAX_CSV_LIMIT);
+        $parts = array_filter(array_map('intval', explode(',', $raw)), fn($n) => $n > 0 && $n <= self::MAX_CSV_LIMIT);
         $parts = array_unique($parts);
         sort($parts);
 
