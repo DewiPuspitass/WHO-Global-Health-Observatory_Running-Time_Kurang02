@@ -110,9 +110,9 @@
                     class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:border-indigo-500">
                     Skala Kecil (1 - 1.000)
                 </a>
-                <a href="{{ route('dashboard.analysis', ['sizes' => '10,100,500,1000,2500,5000,10000', 'order' => $order, 'sort_by' => $sortBy, 'scenario' => $scenario ?? 'average']) }}"
+                <a href="{{ route('dashboard.analysis', ['sizes' => '10,100,500,1000,2500,5000,10000,20000', 'order' => $order, 'sort_by' => $sortBy, 'scenario' => $scenario ?? 'average']) }}"
                     class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:border-indigo-500">
-                    Skala Menengah (10 - 10.000)
+                    Skala Menengah (10 - 20.000)
                 </a>
                 <a href="{{ route('dashboard.analysis', ['sizes' => '100,1000,5000,10000,20000,30000', 'order' => $order, 'sort_by' => $sortBy, 'scenario' => $scenario ?? 'average']) }}"
                     class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:border-indigo-500">
