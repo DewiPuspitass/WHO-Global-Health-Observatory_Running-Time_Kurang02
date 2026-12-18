@@ -106,15 +106,15 @@
 
             <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-wrap items-center gap-2 text-xs">
                 <span class="text-slate-400">Skenario Uji Cepat:</span>
-                <a href="{{ route('dashboard.analysis', ['sizes' => '1,10,50,100,250,500,1000', 'order' => $order]) }}"
+                <a href="{{ route('dashboard.analysis', ['sizes' => '1,10,50,100,250,500,1000', 'order' => $order, 'sort_by' => $sortBy, 'scenario' => $scenario ?? 'average']) }}"
                     class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:border-indigo-500">
                     Skala Kecil (1 - 1.000)
                 </a>
-                <a href="{{ route('dashboard.analysis', ['sizes' => '10,100,500,1000,2500,5000,10000', 'order' => $order]) }}"
+                <a href="{{ route('dashboard.analysis', ['sizes' => '10,100,500,1000,2500,5000,10000', 'order' => $order, 'sort_by' => $sortBy, 'scenario' => $scenario ?? 'average']) }}"
                     class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:border-indigo-500">
                     Skala Menengah (10 - 10.000)
                 </a>
-                <a href="{{ route('dashboard.analysis', ['sizes' => '100,1000,5000,10000,20000,30000', 'order' => $order]) }}"
+                <a href="{{ route('dashboard.analysis', ['sizes' => '100,1000,5000,10000,20000,30000', 'order' => $order, 'sort_by' => $sortBy, 'scenario' => $scenario ?? 'average']) }}"
                     class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:border-indigo-500">
                     Skala Besar (100 - 30.000)
                 </a>

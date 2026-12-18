@@ -120,6 +120,7 @@ class DashboardController extends Controller
             'order' => $order,
             'method' => $method,
             'sortBy' => $sortBy,
+            'scenario' => $scenario,
             'rawSizes' => implode(',', array_column($benchmark, 'size')),
             'totalAvailable' => $totalAvailable,
             'readTimeMs' => $readTimeMs,
