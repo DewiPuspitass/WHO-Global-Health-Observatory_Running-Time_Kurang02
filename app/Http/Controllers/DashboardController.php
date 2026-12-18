@@ -20,9 +20,9 @@ class DashboardController extends Controller
         $inputSize = max(1, min(self::MAX_CSV_LIMIT, (int) $request->query('size', 100)));
         $isRun = $request->boolean('run');
 
-        $start = hrtime(true);
+        $startTime = hrtime(true);
         $rawRows = $this->readCsv($inputSize);
-        $readTimeMs = $this->elapsedMs($start);
+        $readTimeMs = $this->elapsedMs($startTime);
         $actualSize = count($rawRows);
 
         if (!$isRun) {
@@ -67,9 +67,9 @@ class DashboardController extends Controller
         $testSizes = $this->parseInputSizes($rawSizes);
         $maxNeeded = max($testSizes);
 
-        $start = hrtime(true);
+        $startTime = hrtime(true);
         $rows = $this->readCsv($maxNeeded);
-        $readTimeMs = $this->elapsedMs($start);
+        $readTimeMs = $this->elapsedMs($startTime);
         $totalAvailable = count($rows);
 
         $benchmark = [];
@@ -81,32 +81,32 @@ class DashboardController extends Controller
             $subset = array_slice($rows, 0, $size);
 
             if ($scenario === 'best') {
-                usort($subset, function ($a, $b) use ($sortBy, $order) {
-                    $cmp = $this->compareValues($a[$sortBy] ?? '', $b[$sortBy] ?? '', $sortBy);
-                    return $order === 'asc' ? $cmp : -$cmp;
+                usort($subset, function ($firstRow, $secondRow) use ($sortBy, $order) {
+                    $comparison = $this->compareValues($firstRow[$sortBy] ?? '', $secondRow[$sortBy] ?? '', $sortBy);
+                    return $order === 'asc' ? $comparison : -$comparison;
                 });
             } elseif ($scenario === 'worst') {
-                usort($subset, function ($a, $b) use ($sortBy, $order) {
-                    $cmp = $this->compareValues($a[$sortBy] ?? '', $b[$sortBy] ?? '', $sortBy);
-                    return $order === 'asc' ? -$cmp : $cmp;
+                usort($subset, function ($firstRow, $secondRow) use ($sortBy, $order) {
+                    $comparison = $this->compareValues($firstRow[$sortBy] ?? '', $secondRow[$sortBy] ?? '', $sortBy);
+                    return $order === 'asc' ? -$comparison : $comparison;
                 });
             }
 
-            $tRec = hrtime(true);
-            $resRec = $this->mergeSort($subset, $order, $sortBy);
-            $timeRec = round($this->elapsedMs($tRec), 4);
+            $recursiveStart = hrtime(true);
+            $recursiveResult = $this->mergeSort($subset, $order, $sortBy);
+            $recursiveTimeMs = round($this->elapsedMs($recursiveStart), 4);
 
-            $tIter = hrtime(true);
-            $resIter = $this->mergeSortIterative($subset, $order, $sortBy);
-            $timeIter = round($this->elapsedMs($tIter), 4);
+            $iterativeStart = hrtime(true);
+            $iterativeResult = $this->mergeSortIterative($subset, $order, $sortBy);
+            $iterativeTimeMs = round($this->elapsedMs($iterativeStart), 4);
 
             $benchmark[] = [
                 'size' => $size,
-                'recursive' => $timeRec,
-                'iterative' => $timeIter,
-                'diff' => round(abs($timeRec - $timeIter), 4),
-                'faster' => $timeIter < $timeRec ? 'Iteratif' : ($timeRec < $timeIter ? 'Rekursif' : 'Setara'),
-                'sameResult' => array_column($resRec, $sortBy) === array_column($resIter, $sortBy),
+                'recursive' => $recursiveTimeMs,
+                'iterative' => $iterativeTimeMs,
+                'diff' => round(abs($recursiveTimeMs - $iterativeTimeMs), 4),
+                'faster' => $iterativeTimeMs < $recursiveTimeMs ? 'Iteratif' : ($recursiveTimeMs < $iterativeTimeMs ? 'Rekursif' : 'Setara'),
+                'sameResult' => array_column($recursiveResult, $sortBy) === array_column($iterativeResult, $sortBy),
             ];
         }
 
@@ -129,13 +129,13 @@ class DashboardController extends Controller
         ]);
     }
 
-    private function parseInputSizes(string $raw): array
+    private function parseInputSizes(string $rawSizesInput): array
     {
-        $parts = array_filter(array_map('intval', explode(',', $raw)), fn($n) => $n > 0 && $n <= self::MAX_CSV_LIMIT);
-        $parts = array_unique($parts);
-        sort($parts);
+        $validSizes = array_filter(array_map('intval', explode(',', $rawSizesInput)), fn($n) => $n > 0 && $n <= self::MAX_CSV_LIMIT);
+        $validSizes = array_unique($validSizes);
+        sort($validSizes);
 
-        return !empty($parts) ? $parts : [10, 100, 500, 1000, 5000];
+        return !empty($validSizes) ? $validSizes : [10, 100, 500, 1000, 5000];
     }
 
     private function readCsv(int $limit): array
@@ -162,8 +162,8 @@ class DashboardController extends Controller
         return $rows;
     }
 
-    private function elapsedMs(int $start): float
+    private function elapsedMs(int $startTime): float
     {
-        return (hrtime(true) - $start) / 1e6;
+        return (hrtime(true) - $startTime) / 1e6;
     }
 }
