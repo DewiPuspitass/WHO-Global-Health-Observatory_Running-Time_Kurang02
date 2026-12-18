@@ -118,6 +118,7 @@ trait MergeSortTrait
 
         return $merged;
     }
+
     /* Perbandingan nilai untuk Age dan Medical Condition. */
     private function compareValues(mixed $leftValue, mixed $rightValue, string $sortBy): int
     {
@@ -127,6 +128,4 @@ trait MergeSortTrait
 
         return strcasecmp((string) $leftValue, (string) $rightValue);
     }
-
-
 }
